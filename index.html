@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thọ Nguyễn — Fullstack Java Developer | Ngũ Trảo Kim Long</title>
+  <meta name="description" content="Hồ sơ cá nhân của Thọ Nguyễn — Fullstack Java Developer chuyên về kiến trúc hệ thống, Domain Driven Design và Design System.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css?v=6">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="skipLink">Chuyển tới nội dung chính</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="Thọ Nguyễn">
+        <span class="brand-seal" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="1.5" y="1.5" width="33" height="33" rx="3" stroke="currentColor" stroke-width="1.2"/>
+            <rect x="4.5" y="4.5" width="27" height="27" rx="1.5" stroke="currentColor" stroke-width="0.6" stroke-opacity="0.55"/>
+            <text x="18" y="24" text-anchor="middle" fill="currentColor" font-family="Cormorant Garamond, serif" font-size="18" font-weight="600">T</text>
+          </svg>
+        </span>
+        <span class="brand-name">Thọ Nguyễn</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Điều hướng chính">
+        <a href="#ngu-trao" data-i18n="navClaws">Ngũ Trảo</a>
+        <a href="#kinh-nghiem" data-i18n="navExperience">Kinh nghiệm</a>
+        <a href="#hoc-van" data-i18n="navEducation">Học vấn</a>
+        <a href="#lien-he" data-i18n="navContact">Liên hệ</a>
+      </nav>
+
+      <div class="lang-switch" role="group" aria-label="Ngôn ngữ">
+        <button type="button" class="lang-btn is-active" data-lang="vi" aria-pressed="true">VI</button>
+        <span class="lang-divider" aria-hidden="true">/</span>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="global-dragon-layer" aria-hidden="true">
+    <div class="global-stage-bg"></div>
+    <img src="./assets/ngu-trao-kim-long.jpg" alt="" class="story-poster" id="story-poster">
+    <div class="story-canvas" id="dragon-3d-stage"></div>
+  </div>
+
+  <div class="story-loading" id="story-loading">Đang triệu hồi Kim Long 3D...</div>
+
+  <div class="story-dock" id="story-dock" hidden>
+    <button type="button" class="dock-btn" id="btn-toggle-gold">Mạ Vàng: Bật</button>
+    <button type="button" class="dock-btn" id="btn-reset-view">Đặt lại góc</button>
+  </div>
+
+  <main id="main-content">
+    <section id="top" class="scroll-story" aria-label="Hành trình Ngũ Trảo Kim Long">
+      <div class="story-sticky">
+        <div class="container story-scenes">
+          <!-- Scene 1: Hero Monument (Dragon on right, text on left) -->
+          <div class="story-scene story-scene-left is-visible" data-scene="0">
+            <p class="hero-motif" data-i18n="heroMotif">Ngũ Trảo Kim Long, bản mệnh Kim tuổi Thìn</p>
+            <h1 class="hero-title">Thọ Nguyễn</h1>
+            <p class="hero-role" data-i18n="heroRole">Fullstack Java Developer</p>
+            <p class="hero-summary" data-i18n="heroSummary">
+              Hơn 6 năm thiết kế và phát triển các hệ thống web doanh nghiệp từ nền tảng Java Spring ở backend đến TypeScript và Design System ở frontend. Tập trung vào kiến trúc bền vững, hiệu năng thực tế và trải nghiệm giao diện nhất quán.
+            </p>
+            <div class="hero-actions">
+              <a class="btn-primary" href="#kinh-nghiem" data-i18n="ctaExperience">Xem kinh nghiệm</a>
+              <a class="btn-secondary" href="#lien-he" data-i18n="ctaContact">Liên hệ làm việc</a>
+            </div>
+            <dl class="hero-facts">
+              <div class="fact-item">
+                <dt data-i18n="factExpLabel">Thực chiến</dt>
+                <dd data-i18n="factExpValue">Từ tháng 12/2020 tại Kinjiro Co., Ltd</dd>
+              </div>
+              <div class="fact-item">
+                <dt data-i18n="factFocusLabel">Trọng tâm</dt>
+                <dd data-i18n="factFocusValue">Java Spring, TypeScript, DDD, Design System</dd>
+              </div>
+              <div class="fact-item">
+                <dt data-i18n="factLocationLabel">Nơi làm việc</dt>
+                <dd data-i18n="factLocationValue">Vân Canh, Sơn Đồng, Hà Nội</dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- Scene 2: Ngũ Trảo Craft (Dragon glides left, text appears on right) -->
+          <div class="story-scene story-scene-right" data-scene="1" aria-hidden="true">
+            <p class="scene-kicker" data-i18n="scene2Kicker">Ngũ Trảo — Năm trụ cột kỹ thuật</p>
+            <h2 class="scene-headline" data-i18n="scene2Title">Cân bằng giữa chiều sâu hệ thống và độ sắc nét giao diện</h2>
+            <p class="scene-body" data-i18n="scene2Body">
+              Từ lõi Java Spring, PostgreSQL và MSSQL phía hậu phương đến TypeScript, Knockout.js và thư viện UI tái sử dụng — mỗi lớp kỹ thuật được rèn giũa để vận hành bền bỉ cùng nhau.
+            </p>
+            <div class="hero-actions">
+              <a class="btn-secondary" href="#ngu-trao" data-i18n="scene2Cta">Khám phá Ngũ Trảo</a>
+            </div>
+          </div>
+
+          <!-- Scene 3: DDD Architecture (Dragon glides right, text appears on left) -->
+          <div class="story-scene story-scene-left" data-scene="2" aria-hidden="true">
+            <p class="scene-kicker" data-i18n="scene3Kicker">Kinjiro Co., Ltd — 12/2020 đến nay</p>
+            <h2 class="scene-headline" data-i18n="scene3Title">Kiến trúc Domain Driven Design bốn tầng mạch lạc</h2>
+            <p class="scene-body" data-i18n="scene3Body">
+              Phân tách rạch ròi Presentation, Application, Domain và Infrastructure để hệ thống doanh nghiệp dễ mở rộng, dễ kiểm thử và giúp cả đội kỹ sư phối hợp nhịp nhàng trong Agile Scrum.
+            </p>
+            <div class="hero-actions">
+              <a class="btn-primary" href="#kinh-nghiem" data-i18n="scene3Cta">Đọc chi tiết hành trình</a>
+            </div>
+          </div>
+        </div>
+
+        <nav class="story-rail" aria-label="Tiến độ câu chuyện">
+          <button type="button" class="rail-dot is-active" data-jump="0" aria-label="Khởi nguyên"></button>
+          <button type="button" class="rail-dot" data-jump="1" aria-label="Ngũ Trảo"></button>
+          <button type="button" class="rail-dot" data-jump="2" aria-label="Kiến trúc DDD"></button>
+        </nav>
+
+        <div class="story-hint" id="story-hint" data-i18n="scrollHint">Cuộn xuống hoặc kéo rồng 3D để xoay 360°</div>
+      </div>
+    </section>
+
+    <section id="ngu-trao" class="section section-claws">
+      <div class="container">
+        <div class="section-intro">
+          <h2 class="section-title" data-i18n="clawsTitle">Ngũ Trảo kỹ thuật</h2>
+          <p class="section-lead" data-i18n="clawsLead">
+            Giống như thế đứng vững chãi của Kim Long năm móng, năng lực kỹ thuật của tôi được dựng trên năm trụ cột gắn kết giữa chiều sâu backend và độ sắc nét của giao diện.
+          </p>
+        </div>
+
+        <div class="claws-layout">
+          <div class="claws-tablist" role="tablist" aria-label="Năm trụ cột kỹ thuật">
+            <button type="button" class="claw-tab is-active" role="tab" id="tab-1" aria-selected="true" aria-controls="panel-1" data-claw="0">
+              <span class="claw-index" data-i18n="claw1Index">Nhất Trảo</span>
+              <span class="claw-name" data-i18n="claw1Name">Hậu phương Java & Backend</span>
+            </button>
+            <button type="button" class="claw-tab" role="tab" id="tab-2" aria-selected="false" aria-controls="panel-2" data-claw="1">
+              <span class="claw-index" data-i18n="claw2Index">Nhị Trảo</span>
+              <span class="claw-name" data-i18n="claw2Name">Kiến trúc & Miền nghiệp vụ</span>
+            </button>
+            <button type="button" class="claw-tab" role="tab" id="tab-3" aria-selected="false" aria-controls="panel-3" data-claw="2">
+              <span class="claw-index" data-i18n="claw3Index">Tam Trảo</span>
+              <span class="claw-name" data-i18n="claw3Name">Giao diện & Design System</span>
+            </button>
+            <button type="button" class="claw-tab" role="tab" id="tab-4" aria-selected="false" aria-controls="panel-4" data-claw="3">
+              <span class="claw-index" data-i18n="claw4Index">Tứ Trảo</span>
+              <span class="claw-name" data-i18n="claw4Name">Dữ liệu & Hạ tầng triển khai</span>
+            </button>
+            <button type="button" class="claw-tab" role="tab" id="tab-5" aria-selected="false" aria-controls="panel-5" data-claw="4">
+              <span class="claw-index" data-i18n="claw5Index">Ngũ Trảo</span>
+              <span class="claw-name" data-i18n="claw5Name">Dẫn dắt & Quy trình kỹ thuật</span>
+            </button>
+          </div>
+
+          <div class="claws-stage">
+            <article class="claw-panel is-active" role="tabpanel" id="panel-1" aria-labelledby="tab-1">
+              <h3 class="panel-heading" data-i18n="claw1Name">Hậu phương Java & Backend</h3>
+              <p class="panel-desc" data-i18n="claw1Desc">
+                Xây dựng và duy trì các ứng dụng doanh nghiệp quy mô lớn với Java Spring. Chú trọng cấu trúc dịch vụ sạch, giao tiếp API bảo mật, tốc độ phản hồi ổn định và khả năng chịu tải lâu dài.
+              </p>
+              <div class="spec-group">
+                <h4 class="spec-label" data-i18n="specCore">Công nghệ cốt lõi</h4>
+                <ul class="spec-list">
+                  <li>Java</li>
+                  <li>Spring Framework</li>
+                  <li>C++</li>
+                  <li>API Design</li>
+                  <li>Unit Testing & Debugging</li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="claw-panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2" hidden>
+              <h3 class="panel-heading" data-i18n="claw2Name">Kiến trúc & Miền nghiệp vụ</h3>
+              <p class="panel-desc" data-i18n="claw2Desc">
+                Áp dụng Domain Driven Design (DDD) để phân tách rõ ràng giữa nghiệp vụ cốt lõi và hạ tầng kỹ thuật. Nhờ đó mã nguồn dễ mở rộng, giảm xung đột khi nhiều kỹ sư cùng phát triển và dễ kiểm thử.
+              </p>
+              <div class="spec-group">
+                <h4 class="spec-label" data-i18n="specCore">Công nghệ cốt lõi</h4>
+                <ul class="spec-list">
+                  <li>Domain Driven Design (DDD)</li>
+                  <li>System Design</li>
+                  <li>Design Patterns</li>
+                  <li>Performance Optimization</li>
+                  <li>Layered Architecture</li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="claw-panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3" hidden>
+              <h3 class="panel-heading" data-i18n="claw3Name">Giao diện & Design System</h3>
+              <p class="panel-desc" data-i18n="claw3Desc">
+                Phát triển các thành phần giao diện tái sử dụng và đóng góp trực tiếp vào Design System của công ty. Kết hợp tư duy kỹ sư với công cụ thiết kế để giữ trải nghiệm người dùng nhất quán và nâng cao năng suất cả đội.
+              </p>
+              <div class="spec-group">
+                <h4 class="spec-label" data-i18n="specCore">Công nghệ cốt lõi</h4>
+                <ul class="spec-list">
+                  <li>TypeScript</li>
+                  <li>JavaScript (ES6+)</li>
+                  <li>HTML & CSS</li>
+                  <li>Knockout.js</li>
+                  <li>Lodash</li>
+                  <li>jQuery & Ajax</li>
+                  <li>Figma & UI/UX</li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="claw-panel" role="tabpanel" id="panel-4" aria-labelledby="tab-4" hidden>
+              <h3 class="panel-heading" data-i18n="claw4Name">Dữ liệu & Hạ tầng triển khai</h3>
+              <p class="panel-desc" data-i18n="claw4Desc">
+                Thiết kế lược đồ cơ sở dữ liệu đảm bảo tính toàn vẹn và tối ưu hiệu năng truy vấn trên PostgreSQL và MSSQL. Vận hành quy trình đóng gói, tích hợp và triển khai ổn định qua Docker, WildFly và Jenkins.
+              </p>
+              <div class="spec-group">
+                <h4 class="spec-label" data-i18n="specCore">Công nghệ cốt lõi</h4>
+                <ul class="spec-list">
+                  <li>PostgreSQL</li>
+                  <li>MSSQL</li>
+                  <li>MySQL</li>
+                  <li>Docker</li>
+                  <li>WildFly</li>
+                  <li>Jenkins</li>
+                  <li>Git, GitHub, SourceTree, SmartGit</li>
+                  <li>IntelliJ IDEA</li>
+                </ul>
+              </div>
+            </article>
+
+            <article class="claw-panel" role="tabpanel" id="panel-5" aria-labelledby="tab-5" hidden>
+              <h3 class="panel-heading" data-i18n="claw5Name">Dẫn dắt & Quy trình kỹ thuật</h3>
+              <p class="panel-desc" data-i18n="claw5Desc">
+                Cộng tác chặt chẽ trong đội nhóm đa chức năng theo Agile Scrum: lập kế hoạch sprint, đánh giá chất lượng mã nguồn qua code review, quản trị rủi ro và phân tích vấn đề một cách có hệ thống.
+              </p>
+              <div class="spec-group">
+                <h4 class="spec-label" data-i18n="specCore">Công nghệ cốt lõi</h4>
+                <ul class="spec-list">
+                  <li>Agile Scrum</li>
+                  <li>Planning & Time Management</li>
+                  <li>Leading & Code Review</li>
+                  <li>Risk Management</li>
+                  <li>Critical & Creative Thinking</li>
+                  <li>Analyzing & Problem Solving</li>
+                </ul>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="kinh-nghiem" class="section section-experience">
+      <div class="container ledger-grid">
+        <aside class="ledger-aside">
+          <h2 class="section-title" data-i18n="expTitle">Kinh nghiệm làm việc</h2>
+          <div class="company-block">
+            <h3 class="company-name">Kinjiro Co., Ltd</h3>
+            <p class="company-role" data-i18n="expRole">Fullstack Java Developer</p>
+            <p class="company-tenure" data-i18n="expTenure">Tháng 12/2020 – Hiện tại</p>
+          </div>
+
+          <div class="ddd-blueprint" aria-label="Cấu trúc bốn tầng Domain Driven Design">
+            <p class="blueprint-title" data-i18n="dddTitle">Cấu trúc 4 tầng DDD đang áp dụng</p>
+            <ol class="ddd-layers">
+              <li>
+                <span class="layer-name">Presentation</span>
+                <span class="layer-note" data-i18n="dddPresentation">UI Components, Design System, API Gateway</span>
+              </li>
+              <li>
+                <span class="layer-name">Application</span>
+                <span class="layer-note" data-i18n="dddApplication">Use Cases, điều phối luồng nghiệp vụ</span>
+              </li>
+              <li>
+                <span class="layer-name">Domain</span>
+                <span class="layer-note" data-i18n="dddDomain">Thực thể cốt lõi, quy tắc nghiệp vụ</span>
+              </li>
+              <li>
+                <span class="layer-name">Infrastructure</span>
+                <span class="layer-note" data-i18n="dddInfra">PostgreSQL, MSSQL, dịch vụ tích hợp</span>
+              </li>
+            </ol>
+          </div>
+        </aside>
+
+        <div class="ledger-entries">
+          <article class="ledger-item">
+            <h3 class="ledger-heading" data-i18n="exp1Title">Phát triển hệ thống doanh nghiệp toàn phần</h3>
+            <p class="ledger-body" data-i18n="exp1Body">
+              Phát triển và bảo trì các ứng dụng doanh nghiệp với Java (Spring) ở backend cùng JavaScript/TypeScript, HTML, CSS, Knockout.js và Lodash ở frontend, đảm bảo vận hành ổn định trên môi trường sản xuất.
+            </p>
+          </article>
+
+          <article class="ledger-item">
+            <h3 class="ledger-heading" data-i18n="exp2Title">Áp dụng kiến trúc Domain Driven Design</h3>
+            <p class="ledger-body" data-i18n="exp2Body">
+              Tổ chức mã nguồn theo bốn tầng Domain, Application, Infrastructure và Presentation, nâng cao khả năng mở rộng, giảm chi phí bảo trì và giúp các thành viên phối hợp mạch lạc hơn.
+            </p>
+          </article>
+
+          <article class="ledger-item">
+            <h3 class="ledger-heading" data-i18n="exp3Title">Xây dựng Design System & Thư viện giao diện</h3>
+            <p class="ledger-body" data-i18n="exp3Body">
+              Thiết kế và phát triển các thành phần UI tái sử dụng cho Design System nội bộ, cải thiện trải nghiệm người dùng cuối đồng thời tăng tốc độ phát triển tính năng mới của cả đội.
+            </p>
+          </article>
+
+          <article class="ledger-item">
+            <h3 class="ledger-heading" data-i18n="exp4Title">Tối ưu cơ sở dữ liệu & Thiết kế API</h3>
+            <p class="ledger-body" data-i18n="exp4Body">
+              Triển khai giải pháp cơ sở dữ liệu trên PostgreSQL và MSSQL đảm bảo tính nhất quán dữ liệu và hiệu năng truy vấn. Thiết kế các API theo chuẩn mực giúp giao tiếp giữa các dịch vụ an toàn và nhanh chóng.
+            </p>
+          </article>
+
+          <article class="ledger-item">
+            <h3 class="ledger-heading" data-i18n="exp5Title">Cộng tác Agile Scrum & Đảm bảo chất lượng</h3>
+            <p class="ledger-body" data-i18n="exp5Body">
+              Tham gia đầy đủ các nghi thức Agile Scrum từ lập kế hoạch sprint đến review và retrospective. Thực hiện code review, viết unit test và xử lý lỗi chuyên sâu để giữ độ tin cậy cho từng bản phát hành.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="hoc-van" class="section section-horizon">
+      <div class="container horizon-grid">
+        <div class="horizon-col">
+          <h2 class="section-title" data-i18n="eduTitle">Học vấn</h2>
+          <div class="edu-record">
+            <h3 class="edu-school" data-i18n="eduSchool">Đại học Kinh doanh và Công nghệ Hà Nội</h3>
+            <p class="edu-period" data-i18n="eduPeriod">Tháng 08/2018 – Tháng 08/2022</p>
+            <p class="edu-detail" data-i18n="eduMajor">Chuyên ngành: Công nghệ Thông tin</p>
+            <p class="edu-gpa" data-i18n="eduGpa">Điểm trung bình tích lũy: 3.32 / 4.0</p>
+          </div>
+        </div>
+
+        <div class="horizon-col">
+          <h2 class="section-title" data-i18n="goalTitle">Định hướng phát triển</h2>
+          <p class="horizon-statement" data-i18n="goalStatement">
+            Mục tiêu dài hạn của tôi là đảm nhận vai trò Senior Fullstack Developer / Technical Lead — dẫn dắt đội ngũ kỹ thuật và đưa ra giải pháp trọn vẹn từ kiến trúc đến trải nghiệm sản phẩm.
+          </p>
+          <ul class="horizon-list">
+            <li data-i18n="goal1">Đào sâu kiến trúc hệ thống, tối ưu hiệu năng và tư duy thiết kế giao diện.</li>
+            <li data-i18n="goal2">Xây dựng và duy trì Design System nhất quán cho các sản phẩm quy mô lớn.</li>
+            <li data-i18n="goal3">Mở rộng chiều sâu về công nghệ điện toán đám mây, công cụ mới và văn hóa code review.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="lien-he" class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-intro">
+        <h2 class="footer-title" data-i18n="contactTitle">Kết nối cho dự án tiếp theo</h2>
+        <p class="footer-lead" data-i18n="contactLead">
+          Sẵn sàng trao đổi về các vị trí Senior Fullstack Java Developer, Technical Lead hoặc các bài toán kiến trúc hệ thống và Design System.
+        </p>
+
+        <div class="cinnabar-chop" aria-label="Ấn triện Thọ">
+          <svg viewBox="0 0 64 64" width="52" height="52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect x="2" y="2" width="60" height="60" rx="5" fill="#A8322D"/>
+            <rect x="6" y="6" width="52" height="52" rx="2.5" stroke="#EDEAE2" stroke-width="1.4" stroke-opacity="0.9"/>
+            <text x="32" y="39" text-anchor="middle" fill="#EDEAE2" font-family="Cormorant Garamond, serif" font-size="22" font-weight="700" letter-spacing="1">THỌ</text>
+          </svg>
+          <span class="chop-label" data-i18n="chopLabel">Ấn triện Ngũ Trảo Kim Long</span>
+        </div>
+      </div>
+
+      <div class="contact-list">
+        <div class="contact-row">
+          <span class="contact-label">Email</span>
+          <div class="contact-value-wrap">
+            <a class="contact-link" href="mailto:thonguyentien3103@gmail.com">thonguyentien3103@gmail.com</a>
+            <button type="button" class="copy-btn" data-copy="thonguyentien3103@gmail.com" data-i18n="copyAction">Sao chép</button>
+          </div>
+        </div>
+
+        <div class="contact-row">
+          <span class="contact-label" data-i18n="phoneLabel">Điện thoại</span>
+          <div class="contact-value-wrap">
+            <a class="contact-link" href="tel:0869310300">0869 310 300</a>
+            <button type="button" class="copy-btn" data-copy="0869310300" data-i18n="copyAction">Sao chép</button>
+          </div>
+        </div>
+
+        <div class="contact-row">
+          <span class="contact-label">GitHub</span>
+          <div class="contact-value-wrap">
+            <a class="contact-link" href="https://github.com/thonguyentien3103-commits" target="_blank" rel="noopener noreferrer">
+              github.com/thonguyentien3103-commits
+            </a>
+          </div>
+        </div>
+
+        <div class="contact-row">
+          <span class="contact-label" data-i18n="locationLabel">Địa chỉ</span>
+          <div class="contact-value-wrap">
+            <span class="contact-text">Vân Canh, Sơn Đồng, Hà Nội</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p data-i18n="footerNote">Thọ Nguyễn, Hà Nội</p>
+      <p class="live-status" aria-live="polite" id="copy-status"></p>
+    </div>
+  </footer>
+
+  <script src="./script.js?v=3"></script>
+  <script type="module">
+    import { initDragon3D } from './dragon3d.js?v=6';
+
+    const storySection = document.getElementById('top');
+    const stageEl = document.getElementById('dragon-3d-stage');
+    const posterEl = document.getElementById('story-poster');
+    const loadingEl = document.getElementById('story-loading');
+    const dockEl = document.getElementById('story-dock');
+    const btnToggleGold = document.getElementById('btn-toggle-gold');
+    const btnResetView = document.getElementById('btn-reset-view');
+    const scenes = Array.from(document.querySelectorAll('.story-scene'));
+    const railDots = Array.from(document.querySelectorAll('.rail-dot'));
+    const hintEl = document.getElementById('story-hint');
+
+    const controller = initDragon3D(stageEl, {
+      modelUrl: './assets/dragon.glb',
+      onProgress(pct) {
+        if (loadingEl) loadingEl.textContent = `Đang triệu hồi Kim Long 3D... ${pct}%`;
+      },
+      onReady() {
+        if (posterEl) posterEl.classList.add('is-hidden');
+        if (loadingEl) loadingEl.hidden = true;
+        if (dockEl) dockEl.hidden = false;
+      },
+      onError(msg) {
+        if (loadingEl) loadingEl.textContent = msg;
+      },
+      onContextLost() {
+        if (posterEl) posterEl.classList.remove('is-hidden');
+      },
+    });
+
+    if (btnToggleGold && controller) {
+      btnToggleGold.addEventListener('click', () => {
+        const isGold = controller.toggleGold();
+        btnToggleGold.textContent = isGold ? 'Mạ Vàng: Bật' : 'Mạ Vàng: Tắt';
+      });
+    }
+
+    if (btnResetView && controller) {
+      btnResetView.addEventListener('click', () => controller.resetView());
+    }
+
+    // Scene scroll windows [inFrom, inTo, outFrom, outTo] so text and 3D move in harmony
+    const windows = [
+      { inFrom: 0.0,  inTo: 0.0,  outFrom: 0.24, outTo: 0.34 },
+      { inFrom: 0.35, inTo: 0.44, outFrom: 0.62, outTo: 0.72 },
+      { inFrom: 0.73, inTo: 0.82, outFrom: 1.10, outTo: 1.20 },
+    ];
+
+    function clamp01(v) {
+      return Math.max(0, Math.min(1, v));
+    }
+
+    function updateStoryFromScroll() {
+      // 1. Whole-page scroll progress (0..1) drives the 3D dragon everywhere on the page
+      const totalScrollable = Math.max(
+        document.documentElement.scrollHeight - window.innerHeight,
+        1
+      );
+      const pageProgress = clamp01(window.scrollY / totalScrollable);
+      if (controller) {
+        controller.setScrollProgress(pageProgress);
+      }
+
+      // 2. Story-section scroll progress drives the 3 opening editorial scenes
+      if (!storySection) return;
+      const rect = storySection.getBoundingClientRect();
+      const scrollable = Math.max(storySection.offsetHeight - window.innerHeight, 1);
+      const progress = clamp01(-rect.top / scrollable);
+
+      if (hintEl) {
+        hintEl.style.opacity = String(clamp01(1 - progress * 7));
+      }
+
+      let activeIdx = 0;
+      scenes.forEach((sceneEl, idx) => {
+        const w = windows[idx];
+        let opacity = 1;
+        if (progress < w.inTo && w.inTo > w.inFrom) {
+          opacity = clamp01((progress - w.inFrom) / (w.inTo - w.inFrom));
+        } else if (progress > w.outFrom) {
+          opacity = 1 - clamp01((progress - w.outFrom) / Math.max(w.outTo - w.outFrom, 0.001));
+        }
+
+        const visible = opacity > 0.04;
+        sceneEl.style.opacity = opacity.toFixed(3);
+        sceneEl.style.setProperty('--scene-shift', `${((1 - opacity) * 20).toFixed(1)}px`);
+        sceneEl.classList.toggle('is-visible', visible);
+        sceneEl.setAttribute('aria-hidden', String(!visible));
+
+        if (opacity > 0.5) activeIdx = idx;
+      });
+
+      railDots.forEach((dot, idx) => {
+        dot.classList.toggle('is-active', idx === activeIdx);
+      });
+    }
+
+    window.addEventListener('scroll', updateStoryFromScroll, { passive: true });
+    window.addEventListener('resize', updateStoryFromScroll, { passive: true });
+    updateStoryFromScroll();
+
+    // Rail dot click jumps smoothly to the exact plateau of each scene
+    const jumpTargets = [0.0, 0.50, 0.90];
+    railDots.forEach((dot, idx) => {
+      dot.addEventListener('click', () => {
+        if (!storySection) return;
+        const scrollable = Math.max(storySection.offsetHeight - window.innerHeight, 1);
+        const top = storySection.offsetTop + scrollable * jumpTargets[idx];
+        window.scrollTo({ top, behavior: 'smooth' });
+      });
+    });
+  </script>
+</body>
+</html>
