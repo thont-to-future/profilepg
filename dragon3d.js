@@ -92,30 +92,8 @@ export function initDragon3D(container, options = {}) {
   scene.add(root);
 
   // ---------------------------------------------------------------------------
-  // 2. Backlight Golden Aura + Floating Forged-Gold Embers
+  // 2. Floating Forged-Gold Embers
   // ---------------------------------------------------------------------------
-  const auraCanvas = document.createElement('canvas');
-  auraCanvas.width = 256;
-  auraCanvas.height = 256;
-  const actx = auraCanvas.getContext('2d');
-  const ag = actx.createRadialGradient(128, 128, 8, 128, 128, 128);
-  ag.addColorStop(0, 'rgba(232, 184, 78, 0.34)');
-  ag.addColorStop(0.48, 'rgba(212, 168, 67, 0.12)');
-  ag.addColorStop(1, 'rgba(18, 22, 29, 0)');
-  actx.fillStyle = ag;
-  actx.fillRect(0, 0, 256, 256);
-  const auraTex = new THREE.CanvasTexture(auraCanvas);
-
-  const auraMat = new THREE.MeshBasicMaterial({
-    map: auraTex,
-    transparent: true,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-  });
-  const auraPlane = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 7.6), auraMat);
-  auraPlane.position.set(0, 0.1, -2.0);
-  root.add(auraPlane);
-
   const PARTICLE_COUNT = 95;
   const pPos = new Float32Array(PARTICLE_COUNT * 3);
   const pSeeds = new Float32Array(PARTICLE_COUNT);
@@ -166,17 +144,51 @@ export function initDragon3D(container, options = {}) {
   let transitionQueued = false;
   let dragonMaterials = [];
   let goldMode = true;
+  let dragonModel = null;
+  let dragonPivot = null;
+  let trackedBones = [];
+  const tempBonePos = new THREE.Vector3();
+  const avgBonePos = new THREE.Vector3();
+  const smoothOffset = new THREE.Vector3();
 
   function applyMaterialTheme(isGold) {
     goldMode = isGold;
-    dragonMaterials.forEach(({ mat, origColor, origMetalness, origRoughness }) => {
+    dragonMaterials.forEach((entry) => {
+      const {
+        mat,
+        isEye,
+        hasAlpha,
+        origColor,
+        origMap,
+        origMetalnessMap,
+        origRoughnessMap,
+        origMetalness,
+        origRoughness,
+      } = entry;
+
       if (isGold) {
-        if (mat.color) mat.color.set('#f3c862');
-        if ('metalness' in mat) mat.metalness = Math.max(origMetalness, 0.68);
-        if ('roughness' in mat) mat.roughness = Math.min(origRoughness, 0.34);
-        if ('envMapIntensity' in mat) mat.envMapIntensity = 1.65;
+        if (isEye) {
+          if (mat.color) mat.color.set('#ffdf78');
+          if ('emissive' in mat) mat.emissive.set('#ffae19');
+          if ('emissiveIntensity' in mat) mat.emissiveIntensity = 1.6;
+        } else {
+          // Uniform forged 24K gold across head, torso, claws, and tail
+          // Keep normalMap for all sculpted scales; keep map only on alpha-cutout fins/whiskers
+          mat.map = hasAlpha ? origMap : null;
+          mat.metalnessMap = null;
+          mat.roughnessMap = null;
+          if (mat.color) mat.color.set(hasAlpha ? '#f2c75c' : '#dfa93d');
+          if ('metalness' in mat) mat.metalness = hasAlpha ? 0.78 : 0.90;
+          if ('roughness' in mat) mat.roughness = hasAlpha ? 0.30 : 0.25;
+          if ('envMapIntensity' in mat) mat.envMapIntensity = 1.55;
+        }
       } else {
+        mat.map = origMap;
+        mat.metalnessMap = origMetalnessMap;
+        mat.roughnessMap = origRoughnessMap;
         if (mat.color) mat.color.copy(origColor);
+        if ('emissive' in mat) mat.emissive.set('#000000');
+        if ('emissiveIntensity' in mat) mat.emissiveIntensity = 0;
         if ('metalness' in mat) mat.metalness = origMetalness;
         if ('roughness' in mat) mat.roughness = origRoughness;
         if ('envMapIntensity' in mat) mat.envMapIntensity = 1.3;
@@ -222,7 +234,12 @@ export function initDragon3D(container, options = {}) {
             if (!m) return;
             dragonMaterials.push({
               mat: m,
+              isEye: /eye/i.test(m.name || child.name || ''),
+              hasAlpha: Boolean(m.transparent || m.alphaTest > 0 || m.alphaMap || /qi|fin|hair|mane/i.test(m.name || '')),
               origColor: m.color ? m.color.clone() : new THREE.Color('#ffffff'),
+              origMap: m.map || null,
+              origMetalnessMap: m.metalnessMap || null,
+              origRoughnessMap: m.roughnessMap || null,
               origMetalness: 'metalness' in m ? m.metalness : 0.2,
               origRoughness: 'roughness' in m ? m.roughness : 0.5,
             });
@@ -243,15 +260,44 @@ export function initDragon3D(container, options = {}) {
 
       model.position.sub(center);
 
+      // Collect sample bones from the SkinnedMesh to cancel out boss root-motion drift
+      const allBones = [];
+      model.traverse((child) => {
+        if (child.isBone) allBones.push(child);
+      });
+      if (allBones.length > 0) {
+        const step = Math.max(1, Math.floor(allBones.length / 12));
+        for (let i = 0; i < allBones.length; i += step) {
+          trackedBones.push(allBones[i]);
+        }
+      }
+
       const pivot = new THREE.Group();
       pivot.add(model);
       pivot.scale.setScalar(scale);
       root.add(pivot);
 
+      dragonModel = model;
+      dragonPivot = pivot;
+
       clips = gltf.animations || [];
       if (clips.length > 0) {
         mixer = new THREE.AnimationMixer(model);
         playSequenceAt(0);
+        // Prime first frame and snap initial bone centroid to (0,0,0)
+        mixer.update(0.01);
+        pivot.updateMatrixWorld(true);
+        if (trackedBones.length > 0) {
+          avgBonePos.set(0, 0, 0);
+          trackedBones.forEach((b) => {
+            b.getWorldPosition(tempBonePos);
+            pivot.worldToLocal(tempBonePos);
+            avgBonePos.add(tempBonePos);
+          });
+          avgBonePos.divideScalar(trackedBones.length);
+          smoothOffset.copy(avgBonePos);
+          model.position.sub(smoothOffset);
+        }
       }
 
       // Pre-compile shaders before first visible frame to eliminate initial stutter
@@ -298,24 +344,19 @@ export function initDragon3D(container, options = {}) {
     return keys[0];
   }
 
-  // Whole-page 3D flight choreography (0.00 = top Hero -> 1.00 = bottom Contact)
+  // Whole-page 3D flight choreography for flat scroll layout (kept cleanly inside frame)
   const desktopKeys = [
-    { s: 0.00, x: 2.35,  y: -0.05, scale: 1.02, rotY: -0.35, rotX: 0.06 },
-    { s: 0.14, x: 2.35,  y: -0.05, scale: 1.02, rotY: -0.25, rotX: 0.05 },
-    { s: 0.25, x: -2.25, y: 0.05,  scale: 1.12, rotY: 0.44,  rotX: -0.04 },
-    { s: 0.36, x: -2.25, y: 0.05,  scale: 1.12, rotY: 0.36,  rotX: -0.04 },
-    { s: 0.47, x: 2.20,  y: 0.00,  scale: 1.05, rotY: -0.46, rotX: 0.05 },
-    { s: 0.62, x: 3.05,  y: 0.35,  scale: 0.88, rotY: -0.58, rotX: 0.08 },
-    { s: 0.78, x: -2.95, y: 0.15,  scale: 0.90, rotY: 0.56,  rotX: -0.03 },
-    { s: 0.92, x: 2.45,  y: 0.20,  scale: 0.96, rotY: -0.38, rotX: 0.04 },
-    { s: 1.00, x: 2.30,  y: 0.15,  scale: 0.98, rotY: -0.30, rotX: 0.04 },
+    { s: 0.00, x: 1.65,  y: 0.05,  scale: 0.92, rotY: -0.35, rotX: 0.05 },
+    { s: 0.24, x: 2.05,  y: 0.20,  scale: 0.84, rotY: -0.50, rotX: 0.06 },
+    { s: 0.50, x: -1.95, y: 0.10,  scale: 0.86, rotY: 0.48,  rotX: -0.02 },
+    { s: 0.76, x: 1.95,  y: 0.15,  scale: 0.86, rotY: -0.45, rotX: 0.04 },
+    { s: 1.00, x: 1.65,  y: 0.10,  scale: 0.90, rotY: -0.30, rotX: 0.04 },
   ];
 
   const mobileKeys = [
-    { s: 0.00, x: 0.0, y: 1.35, scale: 0.65, rotY: -0.22, rotX: 0.04 },
-    { s: 0.30, x: 0.0, y: 1.30, scale: 0.70, rotY: 0.28,  rotX: -0.02 },
-    { s: 0.65, x: 0.6, y: 1.05, scale: 0.56, rotY: -0.35, rotX: 0.05 },
-    { s: 1.00, x: 0.0, y: 0.95, scale: 0.62, rotY: -0.18, rotX: 0.03 },
+    { s: 0.00, x: 0.0, y: 1.25, scale: 0.58, rotY: -0.22, rotX: 0.04 },
+    { s: 0.50, x: 0.3, y: 1.05, scale: 0.54, rotY: 0.25,  rotX: -0.02 },
+    { s: 1.00, x: 0.0, y: 0.95, scale: 0.58, rotY: -0.18, rotX: 0.03 },
   ];
 
   // ---------------------------------------------------------------------------
@@ -357,6 +398,11 @@ export function initDragon3D(container, options = {}) {
     }
   });
 
+  let pulseEnergy = 0;
+  window.addEventListener('dragon:pulse', () => {
+    pulseEnergy = 1.0;
+  });
+
   const endDrag = () => {
     isDragging = false;
   };
@@ -389,6 +435,8 @@ export function initDragon3D(container, options = {}) {
   let isVisible = true;
   let currentRotY = 0;
   let currentRotX = 0;
+  let currentRotZ = 0;
+  let prevX = 1.65;
 
   const io = new IntersectionObserver(
     (entries) => {
@@ -411,7 +459,8 @@ export function initDragon3D(container, options = {}) {
     smoothDt += (rawDt - smoothDt) * 0.25;
     const dt = smoothDt;
 
-    const ease = reducedMotion ? 1 : 1 - Math.exp(-dt * 6.5);
+    // Weighty, silky exponential scroll glide (4.8 = cinematic inertia)
+    const ease = reducedMotion ? 1 : 1 - Math.exp(-dt * 4.8);
     scrollCurrent += (scrollGoal - scrollCurrent) * ease;
     const pose = sampleKeyframes(scrollCurrent, isMobile ? mobileKeys : desktopKeys);
 
@@ -419,6 +468,23 @@ export function initDragon3D(container, options = {}) {
       elapsed += dt;
       if (mixer && currentAction) {
         mixer.update(dt);
+
+        // Lock dragon's animated bone centroid inside the viewport (cancels boss root-motion lunge)
+        if (dragonModel && dragonPivot && trackedBones.length > 0) {
+          dragonPivot.updateMatrixWorld(true);
+          avgBonePos.set(0, 0, 0);
+          for (let i = 0; i < trackedBones.length; i++) {
+            trackedBones[i].getWorldPosition(tempBonePos);
+            dragonPivot.worldToLocal(tempBonePos);
+            avgBonePos.add(tempBonePos);
+          }
+          avgBonePos.divideScalar(trackedBones.length);
+          const lockEase = 1 - Math.exp(-dt * 12);
+          dragonModel.position.x -= avgBonePos.x * lockEase;
+          dragonModel.position.y -= avgBonePos.y * lockEase;
+          dragonModel.position.z -= avgBonePos.z * lockEase;
+        }
+
         // Smoothly crossfade into the next pose (4 -> 6 -> 7 -> 4) just before clip ends
         const dur = currentAction.getClip().duration;
         const remainingRealSec = (dur - currentAction.time) / Math.max(PLAY_SPEED, 0.01);
@@ -442,17 +508,31 @@ export function initDragon3D(container, options = {}) {
     const hoverY = reducedMotion ? 0 : Math.sin(elapsed * 1.1) * 0.15;
     const autoSwayY = reducedMotion ? 0 : Math.sin(elapsed * 0.45) * 0.14;
 
+    const targetX = pose.x + hoverX;
+    const velocityX = (targetX - prevX) / Math.max(dt, 0.008);
+    prevX = targetX;
+
+    // Natural banking roll as the dragon curves left/right across the page
+    const desiredRotZ = reducedMotion ? 0 : Math.max(-0.22, Math.min(0.22, -velocityX * 0.045));
     const desiredRotY = pose.rotY + dragRotY + pointerX * 0.16 + autoSwayY;
     const desiredRotX = pose.rotX + dragRotX + pointerY * 0.09;
-    const rotEase = reducedMotion ? 1 : 1 - Math.exp(-dt * 6.5);
+    const rotEase = reducedMotion ? 1 : 1 - Math.exp(-dt * 5.5);
     currentRotY += (desiredRotY - currentRotY) * rotEase;
     currentRotX += (desiredRotX - currentRotX) * rotEase;
+    currentRotZ += (desiredRotZ - currentRotZ) * rotEase;
 
-    root.position.set(pose.x + hoverX, pose.y + hoverY, 0);
+    root.position.set(targetX, pose.y + hoverY, 0);
     root.scale.setScalar(pose.scale);
-    root.rotation.y = currentRotY;
-    root.rotation.x = currentRotX;
+    root.rotation.set(currentRotX, currentRotY, currentRotZ);
 
+    // Dynamic golden flare when switching RPG skill tabs
+    if (pulseEnergy > 0.005) {
+      pulseEnergy *= Math.exp(-dt * 4.5);
+    } else {
+      pulseEnergy = 0;
+    }
+    keyLight.intensity = 3.0 + pulseEnergy * 2.4;
+    underLight.intensity = 5.0 + pulseEnergy * 4.5;
     keyLight.position.set(pose.x + 3 + pointerX * 2.5, 6 - pointerY * 2.0, 7);
 
     renderer.render(scene, camera);
@@ -479,8 +559,6 @@ export function initDragon3D(container, options = {}) {
       dracoLoader.dispose();
       renderer.dispose();
       envRT.dispose();
-      auraTex.dispose();
-      auraMat.dispose();
       pGeo.dispose();
       pMat.dispose();
       spriteTex.dispose();
