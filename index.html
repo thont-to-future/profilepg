@@ -7,8 +7,9 @@
   <meta name="description" content="Hồ sơ cá nhân của Nguyễn Tiến Thọ — Fullstack Java Developer hơn 4 năm phát triển hệ thống doanh nghiệp (Java Spring, TypeScript, Vue, DDD) và ứng dụng AI vào quy trình phát triển phần mềm.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css?v=17">
+  <link href="https://fonts.googleapis.com/css2?family=Philosopher:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="./assets/logo-dragon.png">
+  <link rel="stylesheet" href="./styles.css?v=27">
   <script type="importmap">
     {
       "imports": {
@@ -26,17 +27,13 @@
     <div class="container header-inner">
       <a class="brand" href="#top" aria-label="Nguyễn Tiến Thọ">
         <span class="brand-seal" aria-hidden="true">
-          <svg viewBox="0 0 36 36" width="32" height="32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <rect x="1.5" y="1.5" width="33" height="33" rx="3" stroke="currentColor" stroke-width="1.2"/>
-            <rect x="4.5" y="4.5" width="27" height="27" rx="1.5" stroke="currentColor" stroke-width="0.6" stroke-opacity="0.55"/>
-            <text x="18" y="24" text-anchor="middle" fill="currentColor" font-family="Cormorant Garamond, serif" font-size="18" font-weight="600">T</text>
-          </svg>
+          <img src="./assets/logo-dragon.png" alt="" class="brand-logo" width="38" height="38">
         </span>
         <span class="brand-name">Nguyễn Tiến Thọ</span>
       </a>
 
       <nav class="site-nav" aria-label="Điều hướng chính">
-        <a href="#ngu-trao" data-i18n="navClaws">Ngũ Trảo</a>
+        <a href="#ky-nang" data-i18n="navSkills">Kỹ năng</a>
         <a href="#kinh-nghiem" data-i18n="navExperience">Kinh nghiệm</a>
         <a href="#du-an" data-i18n="navProjects">Dự án</a>
         <a href="#hoc-van" data-i18n="navEducation">Học vấn</a>
@@ -53,14 +50,12 @@
 
   <div class="global-dragon-layer" aria-hidden="true">
     <div class="global-stage-bg"></div>
-    <img src="./assets/ngu-trao-kim-long.jpg" alt="" class="story-poster" id="story-poster">
     <div class="story-canvas" id="dragon-3d-stage"></div>
   </div>
 
   <div class="story-loading" id="story-loading">Đang triệu hồi Kim Long 3D...</div>
 
   <div class="story-dock" id="story-dock" hidden>
-    <button type="button" class="dock-btn" id="btn-toggle-gold">Mạ Vàng: Bật</button>
     <button type="button" class="dock-btn" id="btn-reset-view">Đặt lại góc</button>
   </div>
 
@@ -69,7 +64,7 @@
       <div class="container hero-inner">
         <div class="hero-copy">
           <div class="hero-identity">
-            <div class="hero-avatar-frame">
+            <button type="button" class="hero-avatar-frame" id="avatar-trigger" aria-label="Xem ảnh chân dung đầy đủ">
               <img
                 src="./assets/avatar.jpg"
                 alt="Ảnh chân dung Nguyễn Tiến Thọ"
@@ -78,7 +73,7 @@
                 height="160"
               >
               <span class="avatar-ring" aria-hidden="true"></span>
-            </div>
+            </button>
             <div class="hero-identity-text">
               <h1 class="hero-title">Nguyễn Tiến Thọ</h1>
               <div class="mythic-divider" aria-hidden="true"><span></span></div>
@@ -113,12 +108,12 @@
     <section class="section section-pillars" aria-label="Tuyên ngôn kỹ thuật">
       <div class="container pillars-grid">
         <article class="pillar-card">
-          <p class="scene-kicker" data-i18n="scene2Kicker">Ngũ Trảo — Năm trụ cột kỹ thuật</p>
+          <p class="scene-kicker" data-i18n="scene2Kicker">Năng lực toàn phần</p>
           <h2 class="pillar-title" data-i18n="scene2Title">Chiều sâu hệ thống, độ sắc nét giao diện và sức bật của AI</h2>
           <p class="pillar-body" data-i18n="scene2Body">
             Từ lõi Java Spring và cơ sở dữ liệu doanh nghiệp, qua TypeScript, Vue và thư viện UI dùng chung, đến các công cụ AI tự động hóa việc lặp lại — mỗi lớp kỹ thuật được rèn giũa để vận hành bền bỉ cùng nhau.
           </p>
-          <a class="pillar-link" href="#ngu-trao" data-i18n="scene2Cta">Khám phá Ngũ Trảo</a>
+          <a class="pillar-link" href="#ky-nang" data-i18n="scene2Cta">Xem kỹ năng</a>
         </article>
 
         <article class="pillar-card">
@@ -132,44 +127,39 @@
       </div>
     </section>
 
-    <section id="ngu-trao" class="section section-claws">
+    <section id="ky-nang" class="section section-claws">
       <div class="container">
         <div class="section-intro">
-          <h2 class="section-title" data-i18n="clawsTitle">Ngũ Trảo kỹ thuật</h2>
-          <p class="section-lead" data-i18n="clawsLead">
-            Năm móng của Kim Long là năm trụ cột kỹ thuật tôi dùng hằng ngày. Mỗi trụ cột chỉ liệt kê những công nghệ đã dùng trong dự án thực tế.
+          <h2 class="section-title" data-i18n="skillsTitle">Kỹ năng chuyên môn</h2>
+          <p class="section-lead" data-i18n="skillsLead">
+            Các công nghệ và mảng kỹ thuật tôi sử dụng trực tiếp trong dự án thực tế.
           </p>
         </div>
 
         <div class="claws-layout">
-          <div class="claws-tablist" role="tablist" aria-label="Năm trụ cột kỹ thuật">
+          <div class="claws-tablist" role="tablist" aria-label="Nhóm kỹ năng chuyên môn">
             <button type="button" class="claw-tab is-active" role="tab" id="tab-1" aria-selected="true" aria-controls="panel-1" data-claw="0">
-              <span class="claw-index" data-i18n="claw1Index">Nhất Trảo</span>
-              <span class="claw-name" data-i18n="claw1Name">Hậu phương Java & Backend</span>
+              <span class="claw-name" data-i18n="skill1Name">Java & Backend</span>
             </button>
             <button type="button" class="claw-tab" role="tab" id="tab-2" aria-selected="false" aria-controls="panel-2" data-claw="1">
-              <span class="claw-index" data-i18n="claw2Index">Nhị Trảo</span>
-              <span class="claw-name" data-i18n="claw2Name">Kiến trúc & Miền nghiệp vụ</span>
+              <span class="claw-name" data-i18n="skill2Name">Kiến trúc & Miền nghiệp vụ</span>
             </button>
             <button type="button" class="claw-tab" role="tab" id="tab-3" aria-selected="false" aria-controls="panel-3" data-claw="2">
-              <span class="claw-index" data-i18n="claw3Index">Tam Trảo</span>
-              <span class="claw-name" data-i18n="claw3Name">Giao diện & Design System</span>
+              <span class="claw-name" data-i18n="skill3Name">Frontend & Design System</span>
             </button>
             <button type="button" class="claw-tab" role="tab" id="tab-4" aria-selected="false" aria-controls="panel-4" data-claw="3">
-              <span class="claw-index" data-i18n="claw4Index">Tứ Trảo</span>
-              <span class="claw-name" data-i18n="claw4Name">Phát triển với AI</span>
+              <span class="claw-name" data-i18n="skill4Name">Phát triển với AI</span>
             </button>
             <button type="button" class="claw-tab" role="tab" id="tab-5" aria-selected="false" aria-controls="panel-5" data-claw="4">
-              <span class="claw-index" data-i18n="claw5Index">Ngũ Trảo</span>
-              <span class="claw-name" data-i18n="claw5Name">Dữ liệu, Hạ tầng & Quy trình</span>
+              <span class="claw-name" data-i18n="skill5Name">Dữ liệu, Hạ tầng & Quy trình</span>
             </button>
           </div>
 
           <div class="claws-stage">
             <article class="claw-panel is-active" role="tabpanel" id="panel-1" aria-labelledby="tab-1">
-              <h3 class="panel-heading" data-i18n="claw1Name">Hậu phương Java & Backend</h3>
-              <p class="panel-desc" data-i18n="claw1Desc">
-                Phát triển nghiệp vụ phía server cho hệ thống doanh nghiệp với Java Spring: command/query handler, web service, gửi mail và thông báo hàng loạt. Chú trọng kiểm soát đầu vào và bảo mật, ví dụ trung hòa thẻ HTML trong nội dung mail để chống chèn mã.
+              <h3 class="panel-heading" data-i18n="skill1Name">Java & Backend</h3>
+              <p class="panel-desc" data-i18n="skill1Desc">
+                Command/query handler, web service, gửi mail & thông báo hàng loạt, trung hòa thẻ HTML chống chèn mã.
               </p>
               <div class="spec-group">
                 <h4 class="spec-label" data-i18n="specCore">Công nghệ cốt lõi</h4>
@@ -185,9 +175,9 @@
             </article>
 
             <article class="claw-panel" role="tabpanel" id="panel-2" aria-labelledby="tab-2" hidden>
-              <h3 class="panel-heading" data-i18n="claw2Name">Kiến trúc & Miền nghiệp vụ</h3>
-              <p class="panel-desc" data-i18n="claw2Desc">
-                Tổ chức mã nguồn theo Domain Driven Design bốn tầng, tách nghiệp vụ cốt lõi khỏi hạ tầng để dễ kiểm thử và nhiều người cùng phát triển. Nắm nghiệp vụ nhân sự và chấm công của dòng sản phẩm Kinjirou Enterprise.
+              <h3 class="panel-heading" data-i18n="skill2Name">Kiến trúc & Miền nghiệp vụ</h3>
+              <p class="panel-desc" data-i18n="skill2Desc">
+                Kiến trúc DDD 4 tầng tách biệt nghiệp vụ cốt lõi và hạ tầng cho dòng sản phẩm Kinjirou Enterprise.
               </p>
               <div class="spec-group">
                 <h4 class="spec-label" data-i18n="specCore">Công nghệ cốt lõi</h4>
@@ -196,15 +186,15 @@
                   <li>Layered Architecture</li>
                   <li>Command / Query Separation</li>
                   <li>Design Patterns</li>
-                  <li data-i18n="claw2Domain">Nghiệp vụ Nhân sự & Chấm công</li>
+                  <li data-i18n="skill2Domain">Nghiệp vụ Nhân sự & Chấm công</li>
                 </ul>
               </div>
             </article>
 
             <article class="claw-panel" role="tabpanel" id="panel-3" aria-labelledby="tab-3" hidden>
-              <h3 class="panel-heading" data-i18n="claw3Name">Giao diện & Design System</h3>
-              <p class="panel-desc" data-i18n="claw3Desc">
-                Xây màn hình nghiệp vụ và thành phần dùng chung trên nền TypeScript, Vue và Knockout.js. Tham gia đưa bộ Common Controls v2 (Design System nội bộ) vào phân hệ Nhân sự qua layout master dùng chung. Ngoài công việc, tự dựng trang hồ sơ 3D này bằng three.js.
+              <h3 class="panel-heading" data-i18n="skill3Name">Frontend & Design System</h3>
+              <p class="panel-desc" data-i18n="skill3Desc">
+                Màn hình nghiệp vụ, tích hợp Common Controls v2 qua layout master dùng chung, và tự dựng trang 3D với three.js.
               </p>
               <div class="spec-group">
                 <h4 class="spec-label" data-i18n="specCore">Công nghệ cốt lõi</h4>
@@ -223,9 +213,9 @@
             </article>
 
             <article class="claw-panel" role="tabpanel" id="panel-4" aria-labelledby="tab-4" hidden>
-              <h3 class="panel-heading" data-i18n="claw4Name">Phát triển với AI</h3>
-              <p class="panel-desc" data-i18n="claw4Desc">
-                Phát triển chức năng theo quy trình AI-DLC với Claude Code, từ thiết kế chức năng, sinh code, thiết kế unit test đến test tích hợp, có tài liệu và audit cho từng vòng. Tự viết skill, prompt và pipeline gọi Claude chạy tự động (headless) để xây công cụ nội bộ cho cả đội.
+              <h3 class="panel-heading" data-i18n="skill4Name">Phát triển với AI</h3>
+              <p class="panel-desc" data-i18n="skill4Desc">
+                Triển khai tính năng theo AI-DLC có audit từng vòng; tự xây skill, prompt và pipeline tự động hóa cho cả đội.
               </p>
               <div class="spec-group">
                 <h4 class="spec-label" data-i18n="specCore">Công nghệ cốt lõi</h4>
@@ -242,9 +232,9 @@
             </article>
 
             <article class="claw-panel" role="tabpanel" id="panel-5" aria-labelledby="tab-5" hidden>
-              <h3 class="panel-heading" data-i18n="claw5Name">Dữ liệu, Hạ tầng & Quy trình</h3>
-              <p class="panel-desc" data-i18n="claw5Desc">
-                Làm việc với PostgreSQL và MSSQL, triển khai trên WildFly, Docker và Jenkins. Làm việc theo Agile Scrum cùng đội phát triển Nhật Bản: đọc thiết kế tiếng Nhật, Q&A spec, self-test theo checksheet và review code của đồng đội.
+              <h3 class="panel-heading" data-i18n="skill5Name">Dữ liệu, Hạ tầng & Quy trình</h3>
+              <p class="panel-desc" data-i18n="skill5Desc">
+                Cơ sở dữ liệu doanh nghiệp, triển khai CI/CD và cộng tác Agile Scrum cùng đội phát triển Nhật Bản.
               </p>
               <div class="spec-group">
                 <h4 class="spec-label" data-i18n="specCore">Công nghệ cốt lõi</h4>
@@ -428,7 +418,7 @@
           <svg viewBox="0 0 64 64" width="52" height="52" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
             <rect x="2" y="2" width="60" height="60" rx="5" fill="#A8322D"/>
             <rect x="6" y="6" width="52" height="52" rx="2.5" stroke="#EDEAE2" stroke-width="1.4" stroke-opacity="0.9"/>
-            <text x="32" y="39" text-anchor="middle" fill="#EDEAE2" font-family="Cormorant Garamond, serif" font-size="22" font-weight="700" letter-spacing="1">THỌ</text>
+            <text x="32" y="39" text-anchor="middle" fill="#EDEAE2" font-family="Philosopher, Georgia, serif" font-size="21" font-weight="700" letter-spacing="1">THỌ</text>
           </svg>
           <span class="chop-label" data-i18n="chopLabel">Ấn triện Ngũ Trảo Kim Long</span>
         </div>
@@ -475,41 +465,42 @@
     </div>
   </footer>
 
-  <script src="./script.js?v=15"></script>
+  <div class="avatar-lightbox" id="avatar-lightbox" role="dialog" aria-modal="true" aria-label="Ảnh chân dung Nguyễn Tiến Thọ" hidden>
+    <div class="lightbox-backdrop" data-close-lightbox></div>
+    <div class="lightbox-frame">
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Đóng ảnh">&times;</button>
+      <img src="./assets/avatar.jpg" alt="Ảnh chân dung Nguyễn Tiến Thọ" class="lightbox-img">
+    </div>
+  </div>
+
+  <script src="./script.js?v=27"></script>
   <script type="module">
-    import { initDragon3D } from './dragon3d.js?v=15';
+    import { initDragon3D } from './dragon3d.js?v=29';
 
     const stageEl = document.getElementById('dragon-3d-stage');
-    const posterEl = document.getElementById('story-poster');
+    const avatarEl = document.getElementById('avatar-trigger');
     const loadingEl = document.getElementById('story-loading');
     const dockEl = document.getElementById('story-dock');
-    const btnToggleGold = document.getElementById('btn-toggle-gold');
     const btnResetView = document.getElementById('btn-reset-view');
 
     const controller = initDragon3D(stageEl, {
       modelUrl: './assets/dragon.glb',
+      originEl: avatarEl,
       onProgress(pct) {
         if (loadingEl) loadingEl.textContent = `Đang triệu hồi Kim Long 3D... ${pct}%`;
       },
       onReady() {
-        if (posterEl) posterEl.classList.add('is-hidden');
         if (loadingEl) loadingEl.hidden = true;
         if (dockEl) dockEl.hidden = false;
+        if (avatarEl) {
+          avatarEl.classList.add('is-summoning');
+          window.setTimeout(() => avatarEl.classList.remove('is-summoning'), 3800);
+        }
       },
       onError(msg) {
         if (loadingEl) loadingEl.textContent = msg;
       },
-      onContextLost() {
-        if (posterEl) posterEl.classList.remove('is-hidden');
-      },
     });
-
-    if (btnToggleGold && controller) {
-      btnToggleGold.addEventListener('click', () => {
-        const isGold = controller.toggleGold();
-        btnToggleGold.textContent = isGold ? 'Mạ Vàng: Bật' : 'Mạ Vàng: Tắt';
-      });
-    }
 
     if (btnResetView && controller) {
       btnResetView.addEventListener('click', () => controller.resetView());

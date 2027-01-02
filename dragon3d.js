@@ -4,15 +4,15 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 
 /**
  * Ngũ Trảo Kim Long — Live Animated 3D Dragon Character Stage (Three.js)
- * Loads the rigged KangJinLong `.glb` character with 7 skeletal animations,
- * applies forged imperial-gold PBR lighting & environment reflections,
- * prevents SkinnedMesh frustum culling, supports animation switching & 360° drag,
- * and glides smoothly across the 3-scene cinematic scroll story.
+ * Loads the rigged KangJinLong `.glb` character, cycles poses 4 -> 6 -> 7 smoothly,
+ * applies uniform forged imperial-gold PBR lighting & environment reflections,
+ * locks boss root-motion to the spine centroid, and glides smoothly with page scroll.
  */
 export function initDragon3D(container, options = {}) {
   if (!container) return null;
 
   const modelUrl = options.modelUrl || './assets/dragon.glb';
+  const originEl = options.originEl || null;
   const onProgress = typeof options.onProgress === 'function' ? options.onProgress : null;
   const onError = typeof options.onError === 'function' ? options.onError : null;
   const onContextLost = typeof options.onContextLost === 'function' ? options.onContextLost : null;
@@ -40,12 +40,12 @@ export function initDragon3D(container, options = {}) {
   );
   camera.position.set(0, 0.35, 11.8);
 
-  // Cap DPR at 1.35 for heavy 513-bone skinned mesh -> keeps silky 60 FPS on laptops
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
   renderer.setSize(container.clientWidth, container.clientHeight);
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.25;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.localClippingEnabled = true;
   container.appendChild(renderer.domElement);
 
   // ---------------------------------------------------------------------------
@@ -132,8 +132,7 @@ export function initDragon3D(container, options = {}) {
   // ---------------------------------------------------------------------------
   // 3. Load Rigged & Animated KangJinLong 3D Character (`./assets/dragon.glb`)
   // ---------------------------------------------------------------------------
-  // Sequence requested by user: poses 4, 6, 7 (0-based indices 3, 5, 6)
-  const POSE_SEQUENCE = [3, 5, 6];
+  const POSE_SEQUENCE = [3, 5, 6]; // Poses 4, 6, 7 sequentially
   const CROSSFADE_SEC = 0.9;
   const PLAY_SPEED = 0.52;
 
@@ -143,55 +142,60 @@ export function initDragon3D(container, options = {}) {
   let seqPos = 0;
   let transitionQueued = false;
   let dragonMaterials = [];
-  let goldMode = true;
   let dragonModel = null;
   let dragonPivot = null;
   let trackedBones = [];
+  let waveBones = [];
+  const restRotations = new Map();
   const tempBonePos = new THREE.Vector3();
   const avgBonePos = new THREE.Vector3();
   const smoothOffset = new THREE.Vector3();
 
-  function applyMaterialTheme(isGold) {
-    goldMode = isGold;
-    dragonMaterials.forEach((entry) => {
-      const {
-        mat,
-        isEye,
-        hasAlpha,
-        origColor,
-        origMap,
-        origMetalnessMap,
-        origRoughnessMap,
-        origMetalness,
-        origRoughness,
-      } = entry;
+  // Portal emergence state: dragon glides straight & sleek HEAD-FIRST -> TAIL out of the avatar
+  const SUMMON_DURATION = 4.2;
+  let summonActive = false;
+  let summonElapsed = 0;
+  const summonOrigin = new THREE.Vector3(-2.8, 1.35, 0);
+  // Clipping plane placed at the avatar center: keeps everything left of portal hidden until it crosses right
+  const portalPlane = new THREE.Plane(new THREE.Vector3(1, 0, 0), 2.8);
 
-      if (isGold) {
-        if (isEye) {
-          if (mat.color) mat.color.set('#ffdf78');
-          if ('emissive' in mat) mat.emissive.set('#ffae19');
-          if ('emissiveIntensity' in mat) mat.emissiveIntensity = 1.6;
-        } else {
-          // Uniform forged 24K gold across head, torso, claws, and tail
-          // Keep normalMap for all sculpted scales; keep map only on alpha-cutout fins/whiskers
-          mat.map = hasAlpha ? origMap : null;
-          mat.metalnessMap = null;
-          mat.roughnessMap = null;
-          if (mat.color) mat.color.set(hasAlpha ? '#f2c75c' : '#dfa93d');
-          if ('metalness' in mat) mat.metalness = hasAlpha ? 0.78 : 0.90;
-          if ('roughness' in mat) mat.roughness = hasAlpha ? 0.30 : 0.25;
-          if ('envMapIntensity' in mat) mat.envMapIntensity = 1.55;
-        }
+  function setPortalClipping(enabled) {
+    dragonMaterials.forEach(({ mat }) => {
+      mat.clippingPlanes = enabled ? [portalPlane] : [];
+      mat.needsUpdate = true;
+    });
+  }
+
+  function computeAvatarWorldOrigin() {
+    if (!originEl) return;
+    const rect = originEl.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+    const cx = rect.left + rect.width * 0.5;
+    const cy = rect.top + rect.height * 0.5;
+    const ndcX = (cx / Math.max(window.innerWidth, 1)) * 2 - 1;
+    const ndcY = -(cy / Math.max(window.innerHeight, 1)) * 2 + 1;
+    const vec = new THREE.Vector3(ndcX, ndcY, 0.5).unproject(camera);
+    const dir = vec.sub(camera.position).normalize();
+    const dist = -camera.position.z / dir.z;
+    summonOrigin.copy(camera.position).add(dir.multiplyScalar(dist));
+    // Plane equation: normal.dot(P) + constant >= 0  =>  1 * x + (-origin.x) >= 0  =>  x >= origin.x
+    portalPlane.constant = -summonOrigin.x;
+  }
+
+  function applyGoldMaterial() {
+    dragonMaterials.forEach(({ mat, isEye, hasAlpha, origMap }) => {
+      if (isEye) {
+        if (mat.color) mat.color.set('#ffdf78');
+        if ('emissive' in mat) mat.emissive.set('#ffae19');
+        if ('emissiveIntensity' in mat) mat.emissiveIntensity = 1.6;
       } else {
-        mat.map = origMap;
-        mat.metalnessMap = origMetalnessMap;
-        mat.roughnessMap = origRoughnessMap;
-        if (mat.color) mat.color.copy(origColor);
-        if ('emissive' in mat) mat.emissive.set('#000000');
-        if ('emissiveIntensity' in mat) mat.emissiveIntensity = 0;
-        if ('metalness' in mat) mat.metalness = origMetalness;
-        if ('roughness' in mat) mat.roughness = origRoughness;
-        if ('envMapIntensity' in mat) mat.envMapIntensity = 1.3;
+        mat.map = hasAlpha ? origMap : null;
+        mat.metalnessMap = null;
+        mat.roughnessMap = null;
+        if (mat.color) mat.color.set(hasAlpha ? '#f2c75c' : '#dfa93d');
+        if ('metalness' in mat) mat.metalness = hasAlpha ? 0.78 : 0.90;
+        if ('roughness' in mat) mat.roughness = hasAlpha ? 0.30 : 0.25;
+        if ('envMapIntensity' in mat) mat.envMapIntensity = 1.55;
       }
       mat.needsUpdate = true;
     });
@@ -225,7 +229,6 @@ export function initDragon3D(container, options = {}) {
     (gltf) => {
       const model = gltf.scene;
 
-      // Prevent SkinnedMesh disappearing when bones animate outside bind bounds
       model.traverse((child) => {
         if (child.isMesh) {
           child.frustumCulled = false;
@@ -235,22 +238,17 @@ export function initDragon3D(container, options = {}) {
             dragonMaterials.push({
               mat: m,
               isEye: /eye/i.test(m.name || child.name || ''),
-              hasAlpha: Boolean(m.transparent || m.alphaTest > 0 || m.alphaMap || /qi|fin|hair|mane/i.test(m.name || '')),
-              origColor: m.color ? m.color.clone() : new THREE.Color('#ffffff'),
+              hasAlpha: Boolean(
+                m.transparent || m.alphaTest > 0 || m.alphaMap || /qi|fin|hair|mane/i.test(m.name || '')
+              ),
               origMap: m.map || null,
-              origMetalnessMap: m.metalnessMap || null,
-              origRoughnessMap: m.roughnessMap || null,
-              origMetalness: 'metalness' in m ? m.metalness : 0.2,
-              origRoughness: 'roughness' in m ? m.roughness : 0.5,
             });
           });
         }
       });
 
-      // Apply Imperial Golden Dragon (Ngũ Trảo Kim Long) metallic finish by default
-      applyMaterialTheme(true);
+      applyGoldMaterial();
 
-      // Compute clean centered bounding sphere & scale to commanding hero size
       model.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(model);
       const center = box.getCenter(new THREE.Vector3());
@@ -260,10 +258,16 @@ export function initDragon3D(container, options = {}) {
 
       model.position.sub(center);
 
-      // Collect sample bones from the SkinnedMesh to cancel out boss root-motion drift
       const allBones = [];
       model.traverse((child) => {
-        if (child.isBone) allBones.push(child);
+        if (child.isBone) {
+          allBones.push(child);
+          restRotations.set(child, child.quaternion.clone());
+          const n = (child.name || '').toLowerCase();
+          if (/^(neck_|spine_|tail_)/.test(n)) {
+            waveBones.push(child);
+          }
+        }
       });
       if (allBones.length > 0) {
         const step = Math.max(1, Math.floor(allBones.length / 12));
@@ -284,7 +288,6 @@ export function initDragon3D(container, options = {}) {
       if (clips.length > 0) {
         mixer = new THREE.AnimationMixer(model);
         playSequenceAt(0);
-        // Prime first frame and snap initial bone centroid to (0,0,0)
         mixer.update(0.01);
         pivot.updateMatrixWorld(true);
         if (trackedBones.length > 0) {
@@ -300,8 +303,18 @@ export function initDragon3D(container, options = {}) {
         }
       }
 
-      // Pre-compile shaders before first visible frame to eliminate initial stutter
       renderer.compile(scene, camera);
+
+      // Start slow head-to-tail portal emergence straight out of the avatar medallion
+      computeAvatarWorldOrigin();
+      if (!reducedMotion) {
+        summonActive = true;
+        summonElapsed = 0;
+        pulseEnergy = 1.4;
+        setPortalClipping(true);
+        root.position.set(summonOrigin.x - 2.3, summonOrigin.y, 0);
+        root.scale.setScalar(0.68);
+      }
 
       container.classList.add('is-ready');
       if (onReady) onReady({ clipCount: clips.length });
@@ -318,7 +331,7 @@ export function initDragon3D(container, options = {}) {
   );
 
   // ---------------------------------------------------------------------------
-  // 4. Scroll-Driven 3-Scene Flight Choreography
+  // 4. Whole-Page Scroll Flight Choreography
   // ---------------------------------------------------------------------------
   let scrollGoal = 0;
   let scrollCurrent = 0;
@@ -344,23 +357,23 @@ export function initDragon3D(container, options = {}) {
     return keys[0];
   }
 
-  // Whole-page 3D flight choreography for flat scroll layout (kept cleanly inside frame)
+  // Keep the dragon angled front-three-quarter toward the viewer so its face is always clearly visible
   const desktopKeys = [
-    { s: 0.00, x: 1.65,  y: 0.05,  scale: 0.92, rotY: -0.35, rotX: 0.05 },
-    { s: 0.24, x: 2.05,  y: 0.20,  scale: 0.84, rotY: -0.50, rotX: 0.06 },
-    { s: 0.50, x: -1.95, y: 0.10,  scale: 0.86, rotY: 0.48,  rotX: -0.02 },
-    { s: 0.76, x: 1.95,  y: 0.15,  scale: 0.86, rotY: -0.45, rotX: 0.04 },
-    { s: 1.00, x: 1.65,  y: 0.10,  scale: 0.90, rotY: -0.30, rotX: 0.04 },
+    { s: 0.00, x: 2.55,  y: 0.45, scale: 0.94, rotY: 0.18,  rotX: 0.08 },
+    { s: 0.24, x: 2.05,  y: 0.20, scale: 0.88, rotY: 0.10,  rotX: 0.08 },
+    { s: 0.50, x: -1.95, y: 0.10, scale: 0.88, rotY: -0.14, rotX: 0.06 },
+    { s: 0.76, x: 1.95,  y: 0.15, scale: 0.88, rotY: 0.14,  rotX: 0.07 },
+    { s: 1.00, x: 1.75,  y: 0.10, scale: 0.92, rotY: 0.20,  rotX: 0.08 },
   ];
 
   const mobileKeys = [
-    { s: 0.00, x: 0.0, y: 1.25, scale: 0.58, rotY: -0.22, rotX: 0.04 },
-    { s: 0.50, x: 0.3, y: 1.05, scale: 0.54, rotY: 0.25,  rotX: -0.02 },
-    { s: 1.00, x: 0.0, y: 0.95, scale: 0.58, rotY: -0.18, rotX: 0.03 },
+    { s: 0.00, x: 0.0, y: 1.25, scale: 0.60, rotY: 0.12,  rotX: 0.08 },
+    { s: 0.50, x: 0.2, y: 1.05, scale: 0.56, rotY: -0.08, rotX: 0.06 },
+    { s: 1.00, x: 0.0, y: 0.95, scale: 0.60, rotY: 0.10,  rotX: 0.07 },
   ];
 
   // ---------------------------------------------------------------------------
-  // 5. Full 360° Drag-to-Orbit + Pointer Parallax
+  // 5. Interactive 360° Drag-to-Orbit + Pointer Parallax
   // ---------------------------------------------------------------------------
   let dragRotY = 0;
   let dragRotX = 0;
@@ -369,11 +382,16 @@ export function initDragon3D(container, options = {}) {
   let isDragging = false;
   let lastX = 0;
   let lastY = 0;
+  let pulseEnergy = 0;
 
   const dom = renderer.domElement;
   dom.style.touchAction = 'pan-y';
   dom.setAttribute('role', 'img');
   dom.setAttribute('aria-label', 'Nhân vật 3D Ngũ Trảo Kim Long bay lượn');
+
+  window.addEventListener('dragon:pulse', () => {
+    pulseEnergy = 1.0;
+  });
 
   window.addEventListener('pointerdown', (e) => {
     if (e.target.closest('a, button, input, textarea, [role="tab"]')) return;
@@ -396,11 +414,6 @@ export function initDragon3D(container, options = {}) {
       lastX = e.clientX;
       lastY = e.clientY;
     }
-  });
-
-  let pulseEnergy = 0;
-  window.addEventListener('dragon:pulse', () => {
-    pulseEnergy = 1.0;
   });
 
   const endDrag = () => {
@@ -436,7 +449,7 @@ export function initDragon3D(container, options = {}) {
   let currentRotY = 0;
   let currentRotX = 0;
   let currentRotZ = 0;
-  let prevX = 1.65;
+  let prevX = 2.65;
 
   const io = new IntersectionObserver(
     (entries) => {
@@ -455,11 +468,9 @@ export function initDragon3D(container, options = {}) {
 
     const rawDt = Math.min((now - lastTime) / 1000, 0.04);
     lastTime = now;
-    // Filter frame-time jitter so skeletal playback stays silky smooth
     smoothDt += (rawDt - smoothDt) * 0.25;
     const dt = smoothDt;
 
-    // Weighty, silky exponential scroll glide (4.8 = cinematic inertia)
     const ease = reducedMotion ? 1 : 1 - Math.exp(-dt * 4.8);
     scrollCurrent += (scrollGoal - scrollCurrent) * ease;
     const pose = sampleKeyframes(scrollCurrent, isMobile ? mobileKeys : desktopKeys);
@@ -469,7 +480,26 @@ export function initDragon3D(container, options = {}) {
       if (mixer && currentAction) {
         mixer.update(dt);
 
-        // Lock dragon's animated bone centroid inside the viewport (cancels boss root-motion lunge)
+        // During portal emergence, streamline the body into a sleek straight swimming dragon
+        // so it glides cleanly HEAD -> NECK -> BODY -> TAIL out of the avatar (not curled sideways)
+        if (summonActive) {
+          const rawT = Math.min(1, summonElapsed / SUMMON_DURATION);
+          // Full sleek straight body while exiting portal (0..0.68), then smoothly release into full flight clips (0.68..1.0)
+          const releaseT = Math.max(0, Math.min(1, (rawT - 0.68) / 0.32));
+          const straightMix = 1 - releaseT * releaseT * (3 - 2 * releaseT);
+          if (straightMix > 0.005) {
+            restRotations.forEach((restQ, bone) => {
+              bone.quaternion.slerp(restQ, straightMix * 0.92);
+            });
+            // Subtle fluid swimming undulation down the spine & tail as it glides straight out
+            for (let i = 0; i < waveBones.length; i++) {
+              const phase = elapsed * 4.2 - i * 0.38;
+              waveBones[i].rotation.y += Math.sin(phase) * 0.055 * straightMix;
+              waveBones[i].rotation.x += Math.cos(phase * 0.8) * 0.03 * straightMix;
+            }
+          }
+        }
+
         if (dragonModel && dragonPivot && trackedBones.length > 0) {
           dragonPivot.updateMatrixWorld(true);
           avgBonePos.set(0, 0, 0);
@@ -485,7 +515,6 @@ export function initDragon3D(container, options = {}) {
           dragonModel.position.z -= avgBonePos.z * lockEase;
         }
 
-        // Smoothly crossfade into the next pose (4 -> 6 -> 7 -> 4) just before clip ends
         const dur = currentAction.getClip().duration;
         const remainingRealSec = (dur - currentAction.time) / Math.max(PLAY_SPEED, 0.01);
         if (!transitionQueued && remainingRealSec <= CROSSFADE_SEC) {
@@ -504,28 +533,65 @@ export function initDragon3D(container, options = {}) {
       posAttr.needsUpdate = true;
     }
 
-    const hoverX = reducedMotion ? 0 : Math.sin(elapsed * 0.65) * 0.16;
-    const hoverY = reducedMotion ? 0 : Math.sin(elapsed * 1.1) * 0.15;
-    const autoSwayY = reducedMotion ? 0 : Math.sin(elapsed * 0.45) * 0.14;
+    // Subtle, self-propelled cruising inside the right-side zone (no heavy vertical bobbing)
+    const topZoneWeight = isMobile ? 0 : Math.max(0, Math.min(1, 1 - scrollCurrent * 5.5));
+    const ampX = 0.14 + 0.36 * topZoneWeight;
+    const ampY = 0.06 + 0.14 * topZoneWeight;
+    const ampZ = 0.26 * topZoneWeight;
+
+    const hoverX = reducedMotion ? 0 : Math.sin(elapsed * 0.32) * ampX;
+    const hoverY = reducedMotion ? 0 : Math.sin(elapsed * 0.52) * ampY;
+    const hoverZ = reducedMotion ? 0 : Math.cos(elapsed * 0.32) * ampZ;
+    const autoSwayY = reducedMotion ? 0 : Math.cos(elapsed * 0.32) * (0.05 + 0.05 * topZoneWeight);
 
     const targetX = pose.x + hoverX;
     const velocityX = (targetX - prevX) / Math.max(dt, 0.008);
     prevX = targetX;
 
-    // Natural banking roll as the dragon curves left/right across the page
-    const desiredRotZ = reducedMotion ? 0 : Math.max(-0.22, Math.min(0.22, -velocityX * 0.045));
-    const desiredRotY = pose.rotY + dragRotY + pointerX * 0.16 + autoSwayY;
-    const desiredRotX = pose.rotX + dragRotX + pointerY * 0.09;
+    // Gentle steering roll aligned with horizontal cruising velocity
+    const desiredRotZ = reducedMotion ? 0 : Math.max(-0.12, Math.min(0.12, -velocityX * 0.032));
+    const desiredRotY = pose.rotY + dragRotY + pointerX * 0.12 + autoSwayY;
+    const desiredRotX = pose.rotX + dragRotX + pointerY * 0.07;
     const rotEase = reducedMotion ? 1 : 1 - Math.exp(-dt * 5.5);
     currentRotY += (desiredRotY - currentRotY) * rotEase;
     currentRotX += (desiredRotX - currentRotX) * rotEase;
     currentRotZ += (desiredRotZ - currentRotZ) * rotEase;
 
-    root.position.set(targetX, pose.y + hoverY, 0);
+    root.position.set(targetX, pose.y + hoverY, hoverZ);
     root.scale.setScalar(pose.scale);
     root.rotation.set(currentRotX, currentRotY, currentRotZ);
 
-    // Dynamic golden flare when switching RPG skill tabs
+    // Straight, steady head-to-tail glide out of the avatar portal over 4.2s
+    if (summonActive) {
+      summonElapsed += dt;
+      const rawT = Math.min(1, summonElapsed / SUMMON_DURATION);
+      // Gentle ease-out without jumpy arc so it glides straight forward
+      const easeT = 1 - Math.pow(1 - rawT, 2.2);
+
+      // Start cleanly behind the left edge of the avatar portal so ONLY the head exits first
+      const startX = summonOrigin.x - 3.05;
+      const sx = startX + (targetX - startX) * easeT;
+      const sy = summonOrigin.y + (pose.y + hoverY - summonOrigin.y) * easeT;
+      const sz = hoverZ * easeT;
+
+      const sScale = pose.scale * (0.78 + 0.22 * easeT);
+
+      // +0.54 PI faces the straight bind-pose HEAD cleanly toward +X (right) out of the avatar
+      const emergeYaw = Math.PI * 0.54;
+      const turnPhase = Math.max(0, Math.min(1, (rawT - 0.68) / 0.32));
+      const turnEase = turnPhase * turnPhase * (3 - 2 * turnPhase);
+      const sYaw = emergeYaw + (currentRotY - emergeYaw) * turnEase;
+
+      root.position.set(sx, sy, sz);
+      root.scale.setScalar(sScale);
+      root.rotation.set(currentRotX * turnEase, sYaw, currentRotZ * turnEase);
+
+      if (rawT >= 1) {
+        summonActive = false;
+        setPortalClipping(false);
+      }
+    }
+
     if (pulseEnergy > 0.005) {
       pulseEnergy *= Math.exp(-dt * 4.5);
     } else {
@@ -543,10 +609,6 @@ export function initDragon3D(container, options = {}) {
   return {
     setScrollProgress(p) {
       scrollGoal = Math.max(0, Math.min(1, p));
-    },
-    toggleGold() {
-      applyMaterialTheme(!goldMode);
-      return goldMode;
     },
     resetView() {
       dragRotY = 0;

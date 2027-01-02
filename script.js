@@ -4,7 +4,7 @@
   const translations = {
     vi: {
       skipLink: 'Chuyển tới nội dung chính',
-      navClaws: 'Ngũ Trảo',
+      navSkills: 'Kỹ năng',
       navExperience: 'Kinh nghiệm',
       navProjects: 'Dự án',
       navEducation: 'Học vấn',
@@ -22,40 +22,35 @@
       factLocationLabel: 'Nơi làm việc',
       factLocationValue: 'Vân Canh, Sơn Đồng, Hà Nội',
       scrollHint: 'Cuộn xuống hoặc kéo rồng 3D để xoay 360°',
-      scene2Kicker: 'Ngũ Trảo — Năm trụ cột kỹ thuật',
+      scene2Kicker: 'Năng lực toàn phần',
       scene2Title: 'Chiều sâu hệ thống, độ sắc nét giao diện và sức bật của AI',
       scene2Body:
         'Từ lõi Java Spring và cơ sở dữ liệu doanh nghiệp, qua TypeScript, Vue và thư viện UI dùng chung, đến các công cụ AI tự động hóa việc lặp lại — mỗi lớp kỹ thuật được rèn giũa để vận hành bền bỉ cùng nhau.',
-      scene2Cta: 'Khám phá Ngũ Trảo',
+      scene2Cta: 'Xem kỹ năng',
       scene3Kicker: 'Kinjiro Co., Ltd — 09/2022 đến nay',
       scene3Title: 'Kiến trúc DDD vững chắc, tăng tốc bằng AI-DLC',
       scene3Body:
         'Giữ kỷ luật bốn tầng Presentation, Application, Domain, Infrastructure, đồng thời đưa AI vào từng bước thiết kế, sinh code và kiểm thử — làm nhanh hơn mà chất lượng vẫn truy vết được.',
       scene3Cta: 'Đọc chi tiết hành trình',
-      clawsTitle: 'Ngũ Trảo kỹ thuật',
-      clawsLead:
-        'Năm móng của Kim Long là năm trụ cột kỹ thuật tôi dùng hằng ngày. Mỗi trụ cột chỉ liệt kê những công nghệ đã dùng trong dự án thực tế.',
-      claw1Index: 'Nhất Trảo',
-      claw1Name: 'Hậu phương Java & Backend',
-      claw1Desc:
-        'Phát triển nghiệp vụ phía server cho hệ thống doanh nghiệp với Java Spring: command/query handler, web service, gửi mail và thông báo hàng loạt. Chú trọng kiểm soát đầu vào và bảo mật, ví dụ trung hòa thẻ HTML trong nội dung mail để chống chèn mã.',
-      claw2Index: 'Nhị Trảo',
-      claw2Name: 'Kiến trúc & Miền nghiệp vụ',
-      claw2Desc:
-        'Tổ chức mã nguồn theo Domain Driven Design bốn tầng, tách nghiệp vụ cốt lõi khỏi hạ tầng để dễ kiểm thử và nhiều người cùng phát triển. Nắm nghiệp vụ nhân sự và chấm công của dòng sản phẩm Kinjirou Enterprise.',
-      claw2Domain: 'Nghiệp vụ Nhân sự & Chấm công',
-      claw3Index: 'Tam Trảo',
-      claw3Name: 'Giao diện & Design System',
-      claw3Desc:
-        'Xây màn hình nghiệp vụ và thành phần dùng chung trên nền TypeScript, Vue và Knockout.js. Tham gia đưa bộ Common Controls v2 (Design System nội bộ) vào phân hệ Nhân sự qua layout master dùng chung. Ngoài công việc, tự dựng trang hồ sơ 3D này bằng three.js.',
-      claw4Index: 'Tứ Trảo',
-      claw4Name: 'Phát triển với AI',
-      claw4Desc:
-        'Phát triển chức năng theo quy trình AI-DLC với Claude Code, từ thiết kế chức năng, sinh code, thiết kế unit test đến test tích hợp, có tài liệu và audit cho từng vòng. Tự viết skill, prompt và pipeline gọi Claude chạy tự động (headless) để xây công cụ nội bộ cho cả đội.',
-      claw5Index: 'Ngũ Trảo',
-      claw5Name: 'Dữ liệu, Hạ tầng & Quy trình',
-      claw5Desc:
-        'Làm việc với PostgreSQL và MSSQL, triển khai trên WildFly, Docker và Jenkins. Làm việc theo Agile Scrum cùng đội phát triển Nhật Bản: đọc thiết kế tiếng Nhật, Q&A spec, self-test theo checksheet và review code của đồng đội.',
+      skillsTitle: 'Kỹ năng chuyên môn',
+      skillsLead:
+        'Các công nghệ và mảng kỹ thuật tôi sử dụng trực tiếp trong dự án thực tế.',
+      skill1Name: 'Java & Backend',
+      skill1Desc:
+        'Command/query handler, web service, gửi mail & thông báo hàng loạt, trung hòa thẻ HTML chống chèn mã.',
+      skill2Name: 'Kiến trúc & Miền nghiệp vụ',
+      skill2Desc:
+        'Kiến trúc DDD 4 tầng tách biệt nghiệp vụ cốt lõi và hạ tầng cho dòng sản phẩm Kinjirou Enterprise.',
+      skill2Domain: 'Nghiệp vụ Nhân sự & Chấm công',
+      skill3Name: 'Frontend & Design System',
+      skill3Desc:
+        'Màn hình nghiệp vụ, tích hợp Common Controls v2 qua layout master dùng chung, và tự dựng trang 3D với three.js.',
+      skill4Name: 'Phát triển với AI',
+      skill4Desc:
+        'Triển khai tính năng theo AI-DLC có audit từng vòng; tự xây skill, prompt và pipeline tự động hóa cho cả đội.',
+      skill5Name: 'Dữ liệu, Hạ tầng & Quy trình',
+      skill5Desc:
+        'Cơ sở dữ liệu doanh nghiệp, triển khai CI/CD và cộng tác Agile Scrum cùng đội phát triển Nhật Bản.',
       specCore: 'Công nghệ cốt lõi',
       expTitle: 'Kinh nghiệm làm việc',
       expRole: 'Fullstack Java Developer',
@@ -118,7 +113,7 @@
     },
     en: {
       skipLink: 'Skip to main content',
-      navClaws: 'Five Claws',
+      navSkills: 'Skills',
       navExperience: 'Experience',
       navProjects: 'Projects',
       navEducation: 'Education',
@@ -136,41 +131,36 @@
       factLocationLabel: 'Location',
       factLocationValue: 'Van Canh, Son Dong, Ha Noi',
       scrollHint: 'Scroll down or drag the 3D dragon to rotate 360°',
-      scene2Kicker: 'Five Claws — Five engineering pillars',
+      scene2Kicker: 'Fullstack capabilities',
       scene2Title: 'System depth, interface precision, and AI leverage',
       scene2Body:
         'From Java Spring and enterprise databases, through TypeScript, Vue, and shared UI libraries, to internal AI tools automating repetitive team workflows — every layer is crafted to work cleanly together.',
-      scene2Cta: 'Explore Five Claws',
+      scene2Cta: 'View skills',
       scene3Kicker: 'Kinjiro Co., Ltd — Sep 2022 to present',
       scene3Title: 'Solid DDD architecture, accelerated with AI-DLC',
       scene3Body:
         'Keeping strict four-layer discipline across Presentation, Application, Domain, and Infrastructure while weaving AI into design, coding, and testing — shipping faster with traceable quality.',
       scene3Cta: 'Read full experience',
-      clawsTitle: 'The Five Claws of Craft',
-      clawsLead:
-        'The five claws of the Golden Dragon represent the five technical pillars I rely on daily. Every item listed reflects hands-on production experience.',
-      claw1Index: 'First Claw',
-      claw1Name: 'Java & Backend Core',
-      claw1Desc:
-        'Building enterprise server-side features with Java Spring: command/query handlers, web services, email delivery, and batch notifications. Strong focus on input control and security, including HTML tag sanitization in email payloads to prevent injection.',
-      claw2Index: 'Second Claw',
-      claw2Name: 'Architecture & Domain Design',
-      claw2Desc:
-        'Structuring codebases around four-layer Domain Driven Design to decouple core business rules from infrastructure for testability and parallel team development. Deep domain knowledge in HR and time-attendance across Kinjirou Enterprise.',
-      claw2Domain: 'HR & Attendance Domain',
-      claw3Index: 'Third Claw',
-      claw3Name: 'Interface & Design System',
-      claw3Desc:
-        'Building business screens and shared components with TypeScript, Vue, and Knockout.js. Contributed to adopting Common Controls v2 (internal Design System) in the HR module via shared master layouts. Built this 3D profile page with three.js.',
-      claw4Index: 'Fourth Claw',
-      claw4Name: 'AI-Driven Development',
-      claw4Desc:
-        'Delivering features through AI-DLC cycles with Claude Code — from functional design, code generation, and unit test design to integration testing with documented audits per cycle. Authoring custom skills, prompts, and headless Claude pipelines for internal team tooling.',
-      claw5Index: 'Fifth Claw',
-      claw5Name: 'Data, Infra & Delivery Process',
-      claw5Desc:
-        'Working with PostgreSQL and MSSQL, deploying on WildFly, Docker, and Jenkins. Collaborating in Agile Scrum with Japanese engineering teams: reading Japanese design specs, raising early Q&As, running checksheet self-tests, and reviewing peer code.',
-      specCore: 'Core capabilities',
+      skillsTitle: 'Technical skills',
+      skillsLead:
+        'Technologies and engineering areas I use directly in production projects.',
+      skill1Name: 'Java & Backend',
+      skill1Desc:
+        'Command/query handlers, web services, batch mail & notifications, and HTML sanitization against injection.',
+      skill2Name: 'Architecture & Domain Design',
+      skill2Desc:
+        'Four-layer DDD separating core HR & attendance rules from infrastructure across Kinjirou Enterprise.',
+      skill2Domain: 'HR & Attendance Domain',
+      skill3Name: 'Frontend & Design System',
+      skill3Desc:
+        'Business screens, Common Controls v2 adoption via shared master layouts, plus this three.js 3D profile.',
+      skill4Name: 'AI-Driven Development',
+      skill4Desc:
+        'AI-DLC delivery with per-cycle audits, custom skills, prompts, and headless Claude pipelines for team tooling.',
+      skill5Name: 'Data, Infra & Delivery Process',
+      skill5Desc:
+        'Enterprise databases, CI/CD deployment, and Agile Scrum collaboration with Japanese engineering teams.',
+      specCore: 'Core technologies',
       expTitle: 'Work experience',
       expRole: 'Fullstack Java Developer',
       expTenure: 'Sep 2022 (probation) · Full-time Dec 2022 – Present',
@@ -440,6 +430,35 @@
       spark.style.top = `${e.clientY}px`;
       document.body.appendChild(spark);
       window.setTimeout(() => spark.remove(), 580);
+    });
+  }
+  // 9. Avatar Lightbox (Click Portrait to View Full Photo)
+  const avatarTrigger = document.getElementById('avatar-trigger');
+  const avatarLightbox = document.getElementById('avatar-lightbox');
+  const lightboxClose = document.getElementById('lightbox-close');
+
+  function openLightbox() {
+    if (!avatarLightbox) return;
+    avatarLightbox.hidden = false;
+    if (lightboxClose) lightboxClose.focus();
+  }
+
+  function closeLightbox() {
+    if (!avatarLightbox || avatarLightbox.hidden) return;
+    avatarLightbox.hidden = true;
+    if (avatarTrigger) avatarTrigger.focus();
+  }
+
+  if (avatarTrigger && avatarLightbox) {
+    avatarTrigger.addEventListener('click', openLightbox);
+    if (lightboxClose) lightboxClose.addEventListener('click', closeLightbox);
+    avatarLightbox.addEventListener('click', (e) => {
+      if (e.target.hasAttribute('data-close-lightbox')) {
+        closeLightbox();
+      }
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeLightbox();
     });
   }
 })();

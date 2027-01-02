@@ -15,8 +15,8 @@
   --steel-muted: #9aa4b2;
   --cinnabar-seal: #a8322d;
 
-  --font-display: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-  --font-body: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Philosopher', Georgia, 'Times New Roman', serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
   --container-max: 1180px;
   --gutter: clamp(1.25rem, 4vw, 3rem);
@@ -168,6 +168,21 @@ button {
 .brand-seal {
   color: var(--gold-imperial);
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-logo {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  filter: drop-shadow(0 0 8px rgba(212, 168, 67, 0.35));
+  transition: transform 0.25s var(--ease-forged), filter 0.25s ease;
+}
+
+.brand:hover .brand-logo {
+  transform: scale(1.06);
+  filter: drop-shadow(0 0 12px rgba(240, 207, 122, 0.65));
 }
 
 .brand-name {
@@ -275,13 +290,13 @@ main,
 
 .hero-inner {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  grid-template-columns: minmax(0, 1.28fr) minmax(0, 0.72fr);
   align-items: center;
   gap: 2rem;
 }
 
 .hero-copy {
-  max-width: 680px;
+  max-width: 760px;
   animation: heroReveal 0.85s var(--ease-forged) both;
 }
 
@@ -567,10 +582,19 @@ main,
   height: 156px;
   padding: 5px;
   border-radius: 50%;
+  cursor: zoom-in;
   background: linear-gradient(135deg, #fff2c2 0%, #d4a843 48%, #7a5718 100%);
   box-shadow:
     0 0 0 4px rgba(18, 22, 29, 0.85),
     0 0 32px rgba(212, 168, 67, 0.36);
+  transition: transform 0.3s var(--ease-forged), box-shadow 0.3s ease;
+}
+
+.hero-avatar-frame:hover {
+  transform: scale(1.04);
+  box-shadow:
+    0 0 0 4px rgba(18, 22, 29, 0.85),
+    0 0 42px rgba(240, 207, 122, 0.58);
 }
 
 .hero-avatar {
@@ -581,6 +605,24 @@ main,
   object-position: 50% 20%;
   display: block;
   border: 2px solid var(--lacquer-deep);
+}
+
+.hero-avatar-frame.is-summoning {
+  box-shadow:
+    0 0 0 4px rgba(18, 22, 29, 0.85),
+    0 0 55px rgba(255, 225, 130, 0.88),
+    0 0 95px rgba(212, 168, 67, 0.62);
+}
+
+.hero-avatar-frame.is-summoning::after {
+  content: '';
+  position: absolute;
+  inset: -12px;
+  border-radius: 50%;
+  border: 2px solid #fff2c2;
+  box-shadow: 0 0 28px rgba(240, 207, 122, 0.9);
+  pointer-events: none;
+  animation: summonShockwave 1.8s var(--ease-forged) 2 forwards;
 }
 
 .avatar-ring {
@@ -603,10 +645,11 @@ main,
   margin: -0.06em 0 -0.1em;
   padding-block: 0.06em 0.14em;
   font-family: var(--font-display);
-  font-size: clamp(2.85rem, 5.6vw, 4.85rem);
+  font-size: clamp(2.15rem, 3.7vw, 3.7rem);
   font-weight: 700;
   line-height: 1.16;
   letter-spacing: -0.015em;
+  white-space: nowrap;
   background: linear-gradient(115deg, #fff6da 0%, #f0cf7a 28%, #c99632 52%, #fff3c7 68%, #d4a843 100%);
   background-size: 220% auto;
   -webkit-background-clip: text;
@@ -620,7 +663,8 @@ main,
   align-items: center;
   gap: 0.85rem;
   margin: 0.75rem 0 0.85rem;
-  max-width: 24rem;
+  width: 100%;
+  max-width: 28rem;
 }
 
 .mythic-divider::before,
@@ -636,7 +680,6 @@ main,
 .mythic-divider::before {
   background: linear-gradient(90deg, transparent, var(--gold-imperial));
   transform-origin: right;
-  max-width: 3.2rem;
 }
 
 .mythic-divider span {
@@ -932,6 +975,60 @@ main,
 /* ==========================================================================
    Section 1: Ngũ Trảo (Five Claws Interactive Specification)
    ========================================================================== */
+/* ==========================================================================
+   Section 1: Compact Scannable Technical Skills Matrix
+   ========================================================================== */
+.skills-matrix {
+  border-top: 1px solid var(--gold-hairline);
+  background: rgba(18, 22, 29, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.skill-row {
+  display: grid;
+  grid-template-columns: minmax(195px, 240px) minmax(0, 1fr);
+  gap: 0.75rem 2rem;
+  align-items: start;
+  padding: 1.15rem 1.25rem;
+  border-bottom: 1px solid var(--gold-hairline);
+  transition: background-color 0.25s ease;
+}
+
+.skill-row:hover {
+  background-color: rgba(212, 168, 67, 0.05);
+}
+
+.skill-heading {
+  margin: 0.15rem 0 0;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+  line-height: 1.25;
+}
+
+.skill-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.spec-list-compact {
+  gap: 0.45rem 0.5rem;
+}
+
+.spec-list-compact li {
+  padding: 0.24rem 0.65rem;
+  font-size: 0.84rem;
+}
+
+.skill-desc {
+  margin: 0;
+  color: var(--steel-muted);
+  font-size: 0.89rem;
+  line-height: 1.55;
+}
+
 .claws-layout {
   display: grid;
   grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
@@ -946,12 +1043,10 @@ main,
 }
 
 .claw-tab {
-  display: grid;
-  grid-template-columns: 6.5rem 1fr;
-  align-items: baseline;
-  gap: 1rem;
+  display: flex;
+  align-items: center;
   text-align: left;
-  padding: 1.25rem 0.9rem 1.25rem 0.75rem;
+  padding: 1.25rem 2.25rem 1.25rem 0.9rem;
   border-bottom: 1px solid var(--gold-hairline);
   position: relative;
   overflow: hidden;
@@ -1426,6 +1521,85 @@ main,
   transform: translateY(0) scale(1);
 }
 
+/* Avatar Lightbox Modal */
+.avatar-lightbox[hidden] {
+  display: none;
+}
+
+.avatar-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+
+.lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 10, 14, 0.86);
+  backdrop-filter: blur(10px);
+  animation: lightboxFade 0.28s ease both;
+}
+
+.lightbox-frame {
+  position: relative;
+  z-index: 1;
+  max-width: min(520px, 92vw);
+  max-height: 88svh;
+  padding: 8px;
+  background: linear-gradient(135deg, rgba(240, 207, 122, 0.45), rgba(212, 168, 67, 0.12));
+  border: 1px solid var(--gold-hairline-strong);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.9), 0 0 40px rgba(212, 168, 67, 0.18);
+  animation: lightboxPop 0.35s var(--ease-forged) both;
+}
+
+.lightbox-img {
+  display: block;
+  max-width: 100%;
+  max-height: calc(88svh - 18px);
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: -16px;
+  right: -16px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.35rem;
+  line-height: 1;
+  background: var(--lacquer-deep);
+  color: var(--gold-bright);
+  border: 1px solid var(--gold-hairline-strong);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.lightbox-close:hover {
+  background: var(--gold-imperial);
+  color: var(--lacquer-deep);
+  transform: scale(1.08);
+}
+
+@keyframes lightboxFade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes lightboxPop {
+  from { opacity: 0; transform: scale(0.92); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
 /* Tactile Mythic Click Spark Ring */
 .click-spark {
   position: fixed;
@@ -1506,6 +1680,17 @@ main,
   }
 }
 
+@keyframes summonShockwave {
+  0% {
+    transform: scale(0.75);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
 @keyframes avatarOrbit {
   from {
     transform: rotate(0deg);
@@ -1568,6 +1753,7 @@ main,
 @media (max-width: 960px) {
   .hero-inner,
   .pillars-grid,
+  .skill-row,
   .claws-layout,
   .ledger-grid,
   .horizon-grid,
@@ -1608,8 +1794,12 @@ main,
     height: 124px;
   }
 
+  .hero-title {
+    white-space: normal;
+  }
+
   .claw-tab {
-    grid-template-columns: 5.5rem 1fr;
+    padding-inline: 0.75rem 2rem;
   }
 
   .contact-row {
